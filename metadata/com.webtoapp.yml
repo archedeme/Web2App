@@ -1,0 +1,41 @@
+Categories:
+  - Development
+  - Internet
+License: Unlicense
+AuthorName: shiaho
+WebSite: https://shiaho777.github.io/web-to-app/
+SourceCode: https://github.com/shiaho777/web-to-app
+IssueTracker: https://github.com/shiaho777/web-to-app/issues
+Changelog: https://github.com/shiaho777/web-to-app/releases
+
+AutoName: WebToApp
+
+RepoType: git
+Repo: https://github.com/shiaho777/web-to-app.git
+
+Builds:
+  - versionName: "2.9.0"
+    versionCode: 88
+    commit: v2.9.0
+    subdir: app
+    gradle:
+      - standard
+    gradleprops:
+      - fdroid=true
+    ndk: r28c
+    rm:
+      - app/src/google
+
+MaintainerNotes: |-
+  One source tree. -Pfdroid=true drops Firebase, Play Services Google
+  Sign-In, and GeckoView's FIDO client, and leaves the APK
+  unsigned. Do not mix with a normal release in the same Gradle run.
+  UpdateCheckData is pinned to app/build.gradle.kts because that is the
+  released host version. The shell template version is kept in sync with it
+  by ReleaseVersionParityTest, so either file would report the same release.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+UpdateCheckData: app/build.gradle.kts|versionCode = (\d+)|.|versionName = "([^"]+)"
+CurrentVersion: "2.9.0"
+CurrentVersionCode: 88
