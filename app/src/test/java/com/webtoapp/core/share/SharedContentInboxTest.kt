@@ -62,7 +62,8 @@ class SharedContentInboxTest {
 
     @Test
     fun `mime filter rejects anything outside the declared filters`() {
-        val allowed = listOf(ShareReceiveContract.MIME_IMAGES)
+        // Use an explicit narrow filter: MIME_IMAGES is now */* and intentionally admits all.
+        val allowed = listOf("image/*")
 
         assertThat(SharedContentInbox.mimeAllowed(allowed, "application/pdf")).isFalse()
         assertThat(SharedContentInbox.mimeAllowed(allowed, "video/mp4")).isFalse()
@@ -75,11 +76,15 @@ class SharedContentInboxTest {
         assertThat(
             SharedContentInbox.mimeAllowed(listOf(ShareReceiveContract.MIME_TEXT), "text/plain")
         ).isTrue()
-        // A wildcard image filter must not let text through, which is exactly the case a
+        // A narrow image filter must not let text through, which is exactly the case a
         // naive `startsWith` comparison would get wrong.
         assertThat(
-            SharedContentInbox.mimeAllowed(listOf(ShareReceiveContract.MIME_IMAGES), "text/plain")
+            SharedContentInbox.mimeAllowed(listOf("image/*"), "text/plain")
         ).isFalse()
+        // The all-files filter intentionally admits text too.
+        assertThat(
+            SharedContentInbox.mimeAllowed(listOf(ShareReceiveContract.MIME_IMAGES), "text/plain")
+        ).isTrue()
     }
 
     // ── chooser matching ────────────────────────────────────────────────────────
@@ -172,7 +177,7 @@ class SharedContentInboxTest {
         val accepted = SharedContentInbox.acceptIntent(
             context,
             sendImageIntent(declaredType = "application/pdf"),
-            listOf(ShareReceiveContract.MIME_IMAGES)
+            listOf("image/*")
         )
 
         assertThat(accepted).isEmpty()
