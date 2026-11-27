@@ -1,6 +1,7 @@
 package com.webtoapp.core.apkbuilder
 
 import com.google.common.truth.Truth.assertThat
+import com.webtoapp.core.share.ShareReceiveContract
 import com.webtoapp.core.shell.ShellConfig
 import com.webtoapp.data.model.ShareDeliveryMode
 import com.webtoapp.data.model.WebApp
@@ -56,14 +57,14 @@ class ShareReceiveExportWiringTest {
         assertThat(block.enabled).isTrue()
         assertThat(block.images).isTrue()
         assertThat(block.text).isFalse()
-        assertThat(block.mimeTypes).containsExactly("image/*")
+        assertThat(block.mimeTypes).containsExactly(ShareReceiveContract.MIME_IMAGES)
     }
 
     @Test
     fun `the text toggle adds the plain text filter`() {
         val block = webApp(images = true, text = true).toApkConfig("com.example.share").shareReceive
 
-        assertThat(block.mimeTypes).containsExactly("image/*", "text/plain")
+        assertThat(block.mimeTypes).containsExactly(ShareReceiveContract.MIME_IMAGES, "text/plain")
     }
 
     @Test

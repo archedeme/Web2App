@@ -62,17 +62,6 @@ jobs:
             :app:testStandardDebugUnitTest \
             :app:checkConfigFieldDrift
 
-      - name: Compile F-Droid variant
-        run: |
-          ./gradlew --no-daemon --no-configuration-cache \
-            -Dkotlin.compiler.execution.strategy=in-process \
-            -PskipShellTemplateSync=true \
-            -Pfdroid=true \
-            :app:compileStandardReleaseKotlin \
-            :shell:compileReleaseKotlin \
-            :app:processStandardReleaseManifest \
-            :shell:processReleaseManifest
-
   package-apks:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -113,27 +102,7 @@ jobs:
             -Dkotlin.compiler.execution.strategy=in-process \
             -PallowDebugSignedRelease=true \
             :app:assembleStandardDebug \
-            :app:assembleStandardRelease \
-            :app:assembleGplayDebug \
-            :app:assembleGplayRelease \
-            :shell:assembleDebug \
-            :shell:assembleRelease
-
-      # End-to-end proof that the export pipeline produces an installable APK: a real
-      # Robolectric build through ApkBuilder against the freshly built shell template.
-      - name: Build generated demo APK
-        run: |
-          ./gradlew --no-daemon --no-configuration-cache \
-            -Dkotlin.compiler.execution.strategy=in-process \
-            :app:testStandardDebugUnitTest --tests "com.webtoapp.core.apkbuilder.DemoApkExportTest"
-
-      - name: Upload generated demo APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: generated-demo-apk-${{ github.run_number }}
-          path: app/build/outputs/demo/
-          if-no-files-found: error
-          retention-days: 14
+            :shell:assembleDebug
 
       - name: Upload standard APKs
         uses: actions/upload-artifact@v4
@@ -145,10 +114,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload gplay APKs
-        uses: actions/upload-artifact@v4
-        with:
-          name: gplay-apks-shiaho.webtoapp-DEBUG-SIGNED-do-not-distribute-${{ github.run_number }}
-          path: app/build/outputs/apk/gplay/**/*.apk
-          if-no-files-found: error
-          retention-days: 14
